@@ -1,0 +1,58 @@
+# How to handle metadata
+
+This page is a working document to hash out a solution for [#182](https://github.com/microsoft/cadl/issues/182)
+
+What is the Job to be done?  What is the Cadl author trying to accomplish?
+
+To define a “logical model" for an entity that may be represented in different ways based on context.
+
+- Used as a parameter or return type
+- Sent in an http protocol vs gRPC protocol
+
+Note that not all metadata is necessarily part of the "logical model". E.g. the Cadl author may consider the
+response status code as part of the "reponse" but separate from the "logical model".
+
+## Some specific use cases
+
+1. Etag for a model. This could be defined in the model, but
+
+   a. In http response to “get” request is returned in a header  
+   b. In http response to “list” request, may be returned in list item (or not)  
+   c. As a parameter to “create” request is probably omitted  
+   d. In gRPC is probably included in both “get” response and items “list” response  
+
+2. “id” for a model.
+
+   a. In http “create” this is sent as the final path segment of URL and _not_ in the body  
+   b. In http “get” it is returned in the body (or not)  
+   c. In gRPC  it is probably in the body of both requests and responses
+
+3. Batch APIs (good description by Nick of a [specific case in Text Analytics](https://github.com/microsoft/cadl/issues/182#issuecomment-1027304369))
+
+   a. Single request (GET) passes request data in query params  
+   b. Batch request (POST) passes and array of single request elements in request body  
+   c. Response to single request uses status code, response headers, and response body  
+   d. Response to batch request passes an array that encapsulates status, headers and body in each item  
+
+## Desiderata
+
+- A good solution will require a minimum of extra decoration of fields. We are already decorating fields with `@header`, `@query`, `@statusCode`, `@path`.  We have the `@body` decorator but I think we'd prefer a solution that does not require it.
+
+## Brian's proposal
+
+Visibility controls whether a field is present in the model for a given part of the lifecycle.
+For OA, if a model property's visibility matches the current visibility rules, then it is present
+in the request or response somewhere, whether in metadata or in the request body.
+
+For OA, when determining whether a property of a model should marshal via the http body
+(i.e. be part of the schema) or in metadata, we extract from the request or response model
+all applicable and valid metadata. All other properties of the request or response model are part of the schema.
+We use heuristics to discover a "good name" for these the remaining schemas in OpenAPI.
+
+Applicable metadata are members whose metadata types can be sent as metadata for the type of request.
+For example, @query is applicable for requests, @status is applicable for responses).
+
+Valid metadata are members whose metadata can successfully be extracted. A common example of invalid metadata
+are multiple model properties sharing the same header field. Likewise, metadata properties of a model that
+is part of a collection are invalid. No errors are thrown for invalid metadata,
+they merely become part of the schema.
