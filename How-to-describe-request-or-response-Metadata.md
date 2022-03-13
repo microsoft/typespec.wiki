@@ -57,7 +57,7 @@ are multiple model properties sharing the same header field. Likewise, metadata 
 is part of a collection are invalid. No errors are thrown for invalid metadata,
 they merely become part of the schema.
 
-### Etag use case
+### 1. Etag use case
 
 ```
 model Pet {
@@ -102,7 +102,7 @@ To exclude the Etag from list elements ... ???
 @route("/Pets")
 namespace root {
   @put
-  op read(@path id: string, @body body: Pet): Pet;
+  op create(@path id: string, @body body: Pet): Pet;
 }
 ```
 In OpenAPI the Pet schema would not have an Etag property, and this would work just fine.
@@ -111,3 +111,35 @@ In OpenAPI the Pet schema would not have an Etag property, and this would work j
 
 Presumably gRPC would ignore the @header decorator and always put the header in responses. 
 
+### 2. “id” for a model.
+```
+model Pet {
+    @path id: string;
+    name: string;
+    @header Etag: string;
+}
+```
+
+#### a. In http “create” this is sent as the final path segment of URL and _not_ in the body
+
+```
+@route("/Pets")
+namespace root {
+  @put
+  op create(...Pet): Pet;
+}
+```
+
+#### b. In http “get” it is returned in the body (or not)
+```
+@route("/Pets")
+namespace root {
+  @get
+  op read(@path id: string): Pet;
+}
+```
+Since a "path" element is _not_ "applicable metadata" for a response, it is included in the response of the Get.
+
+If the Cadl author wanted to exclude it from the response ... ???
+
+#### c. In gRPC  it is probably in the body of both requests and responses
