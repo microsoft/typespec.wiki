@@ -14,20 +14,24 @@ response status code as part of the "reponse" but separate from the "logical mod
 
 ## Some specific use cases
 
-1. Etag for a model. This could be defined in the model, but
+### 1. Etag for a model.
+
+This could be defined in the model, but
 
    a. In http response to “get” request Etag is returned in a header  
    b. In http response to “list” request, Etag may be returned in list item (or not)  
    c. As a parameter to “create” request Etag is probably omitted  
    d. In gRPC Etag is probably included in both “get” response and items “list” response  
 
-2. “id” for a model.
+### 2. “id” for a model.
 
    a. In http “create” this is sent as the final path segment of URL and _not_ in the body  
    b. In http “get” it is returned in the body (or not)  
    c. In gRPC  it is probably in the body of both requests and responses
 
-3. Batch APIs (good description by Nick of a [specific case in Text Analytics](https://github.com/microsoft/cadl/issues/182#issuecomment-1027304369))
+### 3. Batch APIs
+
+(Good description by Nick of a [specific case in Text Analytics](https://github.com/microsoft/cadl/issues/182#issuecomment-1027304369))
 
    a. Single request (GET) passes request data in query params  
    b. Batch request (POST) passes and array of single request elements in request body  
@@ -57,7 +61,7 @@ are multiple model properties sharing the same header field. Likewise, metadata 
 is part of a collection are invalid. No errors are thrown for invalid metadata,
 they merely become part of the schema.
 
-### 1. Etag use case
+### 1. Etag for a model.
 
 ```
 model Pet {
@@ -141,9 +145,20 @@ namespace root {
 Since a "path" element is _not_ "applicable metadata" for a response, it is included in the response of the Get.
 
 If the Cadl author wanted to exclude it from the response ... ???
+Maybe we call this an anti-pattern. And if this is what they really want then they can't include `id` in the model.
 
 **c. In gRPC  it is probably in the body of both requests and responses**
 
 Presumably gRPC would ignore the @path decorator and include the id in both the request and response payload.
+
+### 3. Batch APIs
+
+**a. Single request (GET) passes request data in query params**
+
+**b. Batch request (POST) passes and array of single request elements in request body**
+
+**c. Response to single request uses status code, response headers, and response body**
+
+**d. Response to batch request passes an array that encapsulates status, headers and body in each item**
 
 
