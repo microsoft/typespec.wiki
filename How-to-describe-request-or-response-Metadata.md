@@ -71,7 +71,7 @@ model Pets {
 }
 ```
 
-#### a. In http response to “get” request Etag is returned in a header  
+**a. In http response to “get” request Etag is returned in a header**
 ```
 @route("/Pets")
 namespace root {
@@ -80,7 +80,7 @@ namespace root {
 }
 ```
  
-#### b. In http response to “list” request, Etag may be returned in list item (or not)  
+**b. In http response to “list” request, Etag may be returned in list item (or not)**
 
 This flavor will return Etag in each list element.
 ```
@@ -96,7 +96,7 @@ This could be represented in OpenAPI in a few ways:
 
 To exclude the Etag from list elements ... ???
 
-#### c. As a parameter to “create” request Etag is probably omitted  
+**c. As a parameter to “create” request Etag is probably omitted**
 
 ```
 @route("/Pets")
@@ -107,7 +107,7 @@ namespace root {
 ```
 In OpenAPI the Pet schema would not have an Etag property, and this would work just fine.
 
-#### d. In gRPC Etag is probably included in both “get” response and items “list” response  
+**d. In gRPC Etag is probably included in both “get” response and items “list” response**
 
 Presumably gRPC would ignore the @header decorator and always put the header in responses. 
 
@@ -120,7 +120,7 @@ model Pet {
 }
 ```
 
-#### a. In http “create” this is sent as the final path segment of URL and _not_ in the body
+**a. In http “create” this is sent as the final path segment of URL and _not_ in the body**
 
 ```
 @route("/Pets")
@@ -130,7 +130,7 @@ namespace root {
 }
 ```
 
-#### b. In http “get” it is returned in the body (or not)
+**b. In http “get” it is returned in the body (or not)**
 ```
 @route("/Pets")
 namespace root {
@@ -142,4 +142,8 @@ Since a "path" element is _not_ "applicable metadata" for a response, it is incl
 
 If the Cadl author wanted to exclude it from the response ... ???
 
-#### c. In gRPC  it is probably in the body of both requests and responses
+**c. In gRPC  it is probably in the body of both requests and responses**
+
+Presumably gRPC would ignore the @path decorator and include the id in both the request and response payload.
+
+
