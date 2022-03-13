@@ -16,10 +16,10 @@ response status code as part of the "reponse" but separate from the "logical mod
 
 1. Etag for a model. This could be defined in the model, but
 
-   a. In http response to “get” request is returned in a header  
-   b. In http response to “list” request, may be returned in list item (or not)  
-   c. As a parameter to “create” request is probably omitted  
-   d. In gRPC is probably included in both “get” response and items “list” response  
+   a. In http response to “get” request Etag is returned in a header  
+   b. In http response to “list” request, Etag may be returned in list item (or not)  
+   c. As a parameter to “create” request Etag is probably omitted  
+   d. In gRPC Etag is probably included in both “get” response and items “list” response  
 
 2. “id” for a model.
 
@@ -56,3 +56,58 @@ Valid metadata are members whose metadata can successfully be extracted. A commo
 are multiple model properties sharing the same header field. Likewise, metadata properties of a model that
 is part of a collection are invalid. No errors are thrown for invalid metadata,
 they merely become part of the schema.
+
+### Etag use case
+
+```
+model Pet {
+    id: string;
+    name: string;
+    @header Etag: string;
+}
+
+model Pets {
+    value: Pet[];
+}
+```
+
+#### a. In http response to “get” request Etag is returned in a header  
+```
+@route("/Pets")
+namespace root {
+  @get
+  op read(@path id: string): Pet;
+}
+```
+ 
+#### b. In http response to “list” request, Etag may be returned in list item (or not)  
+
+This flavor will return Etag in each list element.
+```
+@route("/Pets")
+namespace root {
+  @get
+  op list(): Pets;
+}
+```
+This could be represented in OpenAPI in a few ways:
+1. Include `Etag` in the `Pet` schema as optional.  This is not quite right because we want to express that Etag is always returned in list elements.
+2. Define a separate schema for `Pet` list elements.  This would probably `allOf: [ { $ref: Pet } ]` and add the `Etag` property. We'd probably call this schema `PetItem`.
+
+To exclude the Etag from list elements ... ???
+
+#### c. As a parameter to “create” request Etag is probably omitted  
+
+```
+@route("/Pets")
+namespace root {
+  @put
+  op read(@path id: string, @body body: Pet): Pet;
+}
+```
+In OpenAPI the Pet schema would not have an Etag property, and this would work just fine.
+
+#### d. In gRPC Etag is probably included in both “get” response and items “list” response  
+
+Presumably gRPC would ignore the @header decorator and always put the header in responses. 
+
