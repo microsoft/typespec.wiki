@@ -1,5 +1,3 @@
-# How to handle metadata
-
 This page is a working document to hash out a solution for [#182](https://github.com/microsoft/cadl/issues/182)
 
 What is the Job to be done?  What is the Cadl author trying to accomplish?
@@ -12,9 +10,9 @@ To define a “logical model" for an entity that may be represented in different
 Note that not all metadata is necessarily part of the "logical model". E.g. the Cadl author may consider the
 response status code as part of the "reponse" but separate from the "logical model".
 
-## Some specific use cases
+# Some specific use cases
 
-### 1. Etag for a model.
+## 1. Etag for a model.
 
 This could be defined in the model, but
 
@@ -23,13 +21,13 @@ This could be defined in the model, but
    c. As a parameter to “create” request Etag is probably omitted  
    d. In gRPC Etag is probably included in both “get” response and items “list” response  
 
-### 2. “id” for a model.
+## 2. “id” for a model.
 
    a. In http “create” this is sent as the final path segment of URL and _not_ in the body  
    b. In http “get” it is returned in the body (or not)  
    c. In gRPC  it is probably in the body of both requests and responses
 
-### 3. Batch APIs
+## 3. Batch APIs
 
 (Good description by Nick of a [specific case in Text Analytics](https://github.com/microsoft/cadl/issues/182#issuecomment-1027304369))
 
@@ -38,11 +36,11 @@ This could be defined in the model, but
    c. Response to single request uses status code, response headers, and response body  
    d. Response to batch request passes an array that encapsulates status, headers and body in each item  
 
-## Desiderata
+# Desiderata
 
 - A good solution will require a minimum of extra decoration of fields. We are already decorating fields with `@header`, `@query`, `@statusCode`, `@path`.  We have the `@body` decorator but I think we'd prefer a solution that does not require it.
 
-## Brian's proposal
+# Brian's proposal
 
 Visibility controls whether a field is present in the model for a given part of the lifecycle.
 For OA, if a model property's visibility matches the current visibility rules, then it is present
@@ -61,7 +59,7 @@ are multiple model properties sharing the same header field. Likewise, metadata 
 is part of a collection are invalid. No errors are thrown for invalid metadata,
 they merely become part of the schema.
 
-### 1. Etag for a model.
+## 1. Etag for a model.
 
 ```
 model Pet {
@@ -115,7 +113,7 @@ In OpenAPI the Pet schema would not have an Etag property, and this would work j
 
 Presumably gRPC would ignore the @header decorator and always put the header in responses. 
 
-### 2. “id” for a model.
+## 2. “id” for a model.
 ```
 model Pet {
     @path id: string;
@@ -151,7 +149,7 @@ Maybe we call this an anti-pattern. And if this is what they really want then th
 
 Presumably gRPC would ignore the @path decorator and include the id in both the request and response payload.
 
-### 3. Batch APIs
+## 3. Batch APIs
 
 **a. Single request (GET) passes request data in query params**
 
