@@ -19,7 +19,8 @@ This could be defined in the model, but
    a. In http response to “get” request Etag is returned in a header  
    b. In http response to “list” request, Etag may be returned in list item (or not)  
    c. As a parameter to “create” request Etag is probably omitted  
-   d. In gRPC Etag is probably included in both “get” response and items “list” response  
+   d. In http response to "create" or "update" request, Etag may or may not be returned in a header  
+   e. In gRPC Etag is probably included in both “get” response and items “list” response  
 
 ## 2. “id” for a model.
 
@@ -109,9 +110,17 @@ namespace root {
 ```
 In OpenAPI the Pet schema would not have an Etag property, and this would work just fine.
 
-**d. In gRPC Etag is probably included in both “get” response and items “list” response**
+**d. In http response to "create" or "update" request, Etag may or may not be returned in a header**
+
+If `Etag` is in the model returned by a create or update, then it will be returned by create or update -- as a header if so specified.
+
+How to specify that `Etag` is not returned by create or update even if included in the model?  Maybe this is an anti-pattern: we should say "don't include it in the model if you want to exclude it from some responses". 
+
+**e. In gRPC Etag is probably included in both “get” response and items “list” response**
 
 Presumably gRPC would ignore the @header decorator and always put the header in responses. 
+
+What about create or update response?
 
 ## 2. “id” for a model.
 ```
