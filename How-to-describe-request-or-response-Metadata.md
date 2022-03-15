@@ -56,6 +56,19 @@ Visibility controls whether a field is present in the model for a given part of 
 For OA, if a model property's visibility matches the current visibility rules, then it is present
 in the request or response somewhere, whether in metadata or in the request body.
 
+```
+======== Work in progress =====
+
+There is a visibility implied for the parameters and return type of a method based on its method type:
+"create", "replace", "update", "read", "list".
+
+The openapi3 emitter will determine method type by http verb:
+"create" == post, "replace" == put, "update" == patch, "read" == get, "list" == get
+
+For "list": parameters must have visibility("list") and return type properties must have visibility("list").
+For "<x>": parameters must have visibility("<x>") and return type properties must have visibility("<x>").
+```
+
 For OA, when determining whether a property of a model should marshal via the http body
 (i.e. be part of the schema) or in metadata, we extract from the request or response model
 all applicable and valid metadata. All other properties of the request or response model are part of the schema.
@@ -75,7 +88,7 @@ they merely become part of the schema.
 model Pet {
     id: string;
     name: string;
-    @header Etag: string;
+    @header @visibility("read", "list") Etag: string;
 }
 
 model Pets {
@@ -106,7 +119,14 @@ This could be represented in OpenAPI in a few ways:
 1. Include `Etag` in the `Pet` schema as optional.  This is not quite right because we want to express that Etag is always returned in list elements.
 2. Define a separate schema for `Pet` list elements.  This would probably `allOf: [ { $ref: Pet } ]` and add the `Etag` property. We'd probably call this schema `PetItem`.
 
-To exclude the Etag from list elements ... ???
+To exclude the Etag from list elements, `Pet` would be defined a little differently:
+```
+model Pet {
+    id: string;
+    name: string;
+    @header @visibility("get") Etag: string;
+}
+```
 
 **c. As a parameter to “create” request Etag is probably omitted**
 
