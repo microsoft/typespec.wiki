@@ -40,9 +40,10 @@ This could be defined in the model, but
 
 ## 4. [MC] Logical model mapped entirely to http metadata (Storage blob properties)
  In some representations, data that is logically part of a model is represented on the wire as http metadata
-   a. Blob properties passed in request headers
-   b. Blob Properties returned in response headers
-   c. In come cases, a request or response may consist of *only* http metadata
+
+   a. Blob properties passed in request headers  
+   b. Blob Properties returned in response headers  
+   c. In come cases, a request or response may consist of *only* http metadata  
    d. In gRPC, all of these properties would have to be be represented in the model
 
 # Desiderata
