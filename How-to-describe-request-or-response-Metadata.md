@@ -176,4 +176,18 @@ Presumably gRPC would ignore the @path decorator and include the id in both the 
 
 **d. Response to batch request passes an array that encapsulates status, headers and body in each item**
 
+## 4. [MC] Headers part of logical model (Storage blob properties)
+
+Add an `@logical` decorator to indicate which pieces of valid metadata should be part of the model in generated clients.  Map this into a swagger extension when emitting OpenAPI.
+
+The request or response model might look like this
+```javascript
+@logical
+model BlobProperties {
+  @header x-ms-blob-type?: string;
+  @header x-ms-creation-time: datetime;
+}
+```
+Note that, in this case an additional mechanism is needed to match the actual header name to a good client-side name, which we can handle separately from this proposal.
+
 
