@@ -25,6 +25,7 @@ This could be defined in the model, but
 ## 2. “id” for a model.
 
    a. In http “create” this is sent as the final path segment of URL and _not_ in the body  
+     - [MC] In some http create scenarios, id is in request payload (path ends at the collection level)
    b. In http “get” it is returned in the body (or not)  
    c. In gRPC  it is probably in the body of both requests and responses
 
@@ -36,6 +37,13 @@ This could be defined in the model, but
    b. Batch request (POST) passes and array of single request elements in request body  
    c. Response to single request uses status code, response headers, and response body  
    d. Response to batch request passes an array that encapsulates status, headers and body in each item  
+
+## 4. [MC] Headers part of logical model (Storage blob properties)
+ In some representations, data that is logically part of a model is represented on the wire as http metadata
+   a. Blob properties passed in request headers
+   b. Blob Properties returned in response headers
+   c. In come cases, a request or response may consist of *only* http metadata
+   d. In gRPC, all of these properties would have to be be represented in the model
 
 # Desiderata
 
