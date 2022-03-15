@@ -38,7 +38,7 @@ This could be defined in the model, but
    c. Response to single request uses status code, response headers, and response body  
    d. Response to batch request passes an array that encapsulates status, headers and body in each item  
 
-## 4. [MC] Headers part of logical model (Storage blob properties)
+## 4. [MC] Logical model mapped entirely to http metadata (Storage blob properties)
  In some representations, data that is logically part of a model is represented on the wire as http metadata
    a. Blob properties passed in request headers
    b. Blob Properties returned in response headers
@@ -176,7 +176,7 @@ Presumably gRPC would ignore the @path decorator and include the id in both the 
 
 **d. Response to batch request passes an array that encapsulates status, headers and body in each item**
 
-## 4. [MC] Headers part of logical model (Storage blob properties)
+## 4. [MC] Logical model mapped entirely to http metadata (Storage blob properties)
 
 Add an `@logical` decorator to indicate which pieces of valid metadata should be part of the model in generated clients.  Map this into a swagger extension when emitting OpenAPI.
 
